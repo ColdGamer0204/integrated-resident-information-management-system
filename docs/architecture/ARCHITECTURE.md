@@ -40,7 +40,7 @@ The design documents are in this folder: `LW8_HLD_v1.0.pdf` and `LW9_Design_Audi
 
 ## Temporary Storage and Supabase Migration
 
-Supabase is not connected yet, so the Data Access tier uses a **temporary local JSON store**.
+Until Supabase keys are added to `server/.env`, the Data Access tier uses a **temporary local JSON store**.
 
 - **Where data lives:** on the server in `.local-data/irims-local.json` (git-ignored).
   - It is created from `database/seeds/sample-data.json` (fictional) on first start.
@@ -53,17 +53,23 @@ Supabase is not connected yet, so the Data Access tier uses a **temporary local 
   - Single process only.
   - Demo sign-in has no passwords.
 
-### Files that change when Supabase is connected
+### Supabase data access (built)
 
-| File | Change |
+The server picks the store when it starts. If `server/.env` contains `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, it uses **Supabase for data and for sign-in**. Otherwise it uses the local JSON store and demo sign-in. `GET /api/health` reports `dataStore` and `authMode`.
+
+| File | Role |
 |---|---|
-| `database/migrations/0001_initial_schema.sql` (new) | Tables matching `server/src/shared/types.ts`: residents, resident_status_history, households, household_memberships, disasters (+ affected households), health_assessments, pregnancies, prenatal_visits, activity_log. Add row-level security on the health tables. |
-| `server/src/data-access/resident-household/index.ts` | Replace `localCollection(...)` with Supabase queries that keep the same methods (`list`, `get`, `insert`, `update`). |
-| `server/src/data-access/health-records/index.ts` | Same as above, for the health tables. |
-| `server/src/data-access/reporting/index.ts` | Same as above, for disasters. |
-| `server/src/data-access/user-role-audit/index.ts` | Activity log goes to a table; `demoSessionRepository` is no longer used. |
-| `server/src/data-access/local-store.ts` | Delete once no repository imports it. |
-| `server/src/modules/*/service.ts` | Optional for performance: move search/filter from in-memory `.filter()` into repository queries. Business rules stay as they are. |
-| `server/.env`, `client/.env` | Add Supabase URL and keys. Demo sign-in turns off automatically and Supabase Auth is used (`request-handler/index.ts` already supports both). |
+| `database/migrations/0001_initial_schema.sql` | Tables matching `server/src/shared/types.ts`, with text IDs, one-active-head / one-open-membership / one-ongoing-pregnancy rules, and delete-blocking triggers (BR-002). **Applied 2026-12-03.** |
+| `database/migrations/0002_security.sql` | RLS on every table with no policies, and no access for `anon` / `authenticated`. Only the server's service role reads or writes. **Applied 2026-12-03.** |
+| `server/src/data-access/supabase-store.ts` | `supabaseCollection()` uses the same `list/get/insert/update` methods as the local store. It handles camelCase ↔ snake_case, reads more than 1,000 rows in pages, and maps constraint errors to 409/400. Disasters keep `affectedHouseholdIds` in `disaster_affected_households`. |
+| `server/src/data-access/*/index.ts` | Each repository calls `collection(key, table)`, which uses Supabase when configured and the local store otherwise. Demo sessions always stay local (demo mode only). |
+| `tests/server/supabase-store.test.ts`, `tests/integration/supabase-mode.test.ts` | Check the field-to-column mapping against the migration file. Run the API in Supabase mode against an in-memory fake of the Supabase API. |
+
+**Still to do before switching a real deployment to Supabase**
+1. Load the data into Supabase (an `import-csv` target, or a one-off copy of the local store), with approval.
+2. Create the staff accounts in Supabase Auth with `app_metadata.role` (`admin` / `personnel` / `health`), and turn off public sign-up.
+3. Put the URL and keys in `server/.env` and `client/.env` (owner only, never committed), then run a read-only smoke test.
+4. Performance: services still load whole tables and filter in memory. With 4,000 residents this means a few paged requests per list call. Moving search, filters and paging into repository queries is the next optimisation. Business rules do not change.
+5. Multi-table writes (for example registering a resident and adding its status history) are not one database transaction. Move them into Postgres functions if partial writes become a concern.
 
 Nothing in `client/` needs to change: the client only talks to `/api`.
