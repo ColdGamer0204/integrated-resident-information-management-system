@@ -2,8 +2,9 @@
  * Role → permission map (FR-015, NFR-002, NFR-003, BR-005).
  *
  * PROVISIONAL: role names and access follow SRS v0.3 §2.3 and must be confirmed
- * with the barangay (AD-002). Health and maternal-health data are NOT granted to
- * the administrator by default — SRS: "sensitive health access only if formally authorized".
+ * with the barangay (AD-002). The Administrator holds every permission, including health and
+ * maternal-health records: the project owner formally authorized this on 2026-12-03 (OI-17).
+ * Barangay Personnel still cannot see health data.
  */
 export const ROLES = ['admin', 'personnel', 'health'] as const;
 export type Role = (typeof ROLES)[number];
@@ -28,19 +29,8 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  // Barangay Official / Administrator
-  admin: [
-    'dashboard:view',
-    'residents:read',
-    'residents:write',
-    'residents:correct-status',
-    'households:read',
-    'households:write',
-    'disaster-listings:read',
-    'disaster-listings:write',
-    'reports:read',
-    'users:manage',
-  ],
+  // Barangay Official / Administrator: everything (OI-17).
+  admin: PERMISSIONS,
   // Authorized Barangay Personnel
   personnel: [
     'dashboard:view',

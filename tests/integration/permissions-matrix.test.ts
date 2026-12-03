@@ -69,18 +69,18 @@ describe('API permission matrix', () => {
   }
 });
 
-describe('health data is never exposed to non-health roles', () => {
-  it('only Health Personnel hold health-assessment and maternal-health permissions', () => {
+describe('health data is never exposed to Barangay Personnel', () => {
+  it('only Health Personnel and the Administrator hold health permissions (OI-17)', () => {
     for (const role of ROLES) {
       for (const p of ['health-assessment:read', 'health-assessment:write', 'maternal-health:read', 'maternal-health:write'] as const) {
-        expect(hasPermission(role, p)).toBe(role === 'health');
+        expect(hasPermission(role, p)).toBe(role !== 'personnel');
       }
     }
   });
 
-  it('no response an admin or staff user can open contains health or pregnancy data', async () => {
+  it('no response a staff user can open contains health or pregnancy data', async () => {
     const markers = [/"ha-\d/, /"preg-/, /"pv-/, /bloodPressure/, /gestationWeeks/, /"lmp"/, /"edd"/, /health assessment/i, /pregnan/i, /prenatal/i];
-    for (const role of ['admin', 'personnel']) {
+    for (const role of ['personnel'] as const) {
       for (const [method, path, needs] of ROUTES) {
         if (method !== 'GET' || !needs.every((p) => hasPermission(role, p))) continue;
         const body = (await t.call(role, 'GET', path)).body;

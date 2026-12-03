@@ -4,9 +4,9 @@ import { hasPermission, ROLES } from '../../server/src/shared/permissions';
 
 // FR-015, NFR-002, NFR-003, BR-005 — supports LW11 TC-005 / TC-009 / TC-011.
 describe('role permissions', () => {
-  it('restricts health and maternal-health records to the health role only', () => {
+  it('gives health and maternal-health records to Health Personnel and the Administrator only (OI-17)', () => {
     for (const role of ROLES) {
-      const expected = role === 'health';
+      const expected = role !== 'personnel';
       expect(hasPermission(role, 'maternal-health:read')).toBe(expected);
       expect(hasPermission(role, 'health-assessment:read')).toBe(expected);
     }

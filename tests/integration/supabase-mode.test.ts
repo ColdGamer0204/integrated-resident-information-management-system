@@ -126,13 +126,13 @@ describe('IRIMS API with Supabase configured', () => {
     expect(fake.tables.disaster_affected_households.filter((l) => l.disaster_id === d.body.id)).toEqual([{ disaster_id: d.body.id, household_id: 'hh-0001' }]);
   });
 
-  it('keeps health and pregnancy records to the health role', async () => {
-    expect((await call('tok-admin', 'GET', '/pregnancies')).status).toBe(403);
+  it('keeps health and pregnancy records from Barangay Staff (Administrator and Health only)', async () => {
+    expect((await call('tok-admin', 'GET', '/pregnancies')).status).toBe(200);
     expect((await call('tok-staff', 'GET', '/health-assessments')).status).toBe(403);
     expect((await call('tok-health', 'GET', '/pregnancies')).body.length).toBe(seed.pregnancies.length);
     const dash = (await call('tok-health', 'GET', '/dashboard')).body;
     expect(dash.pregnantResidents).toBe(3);
-    expect((await call('tok-admin', 'GET', '/dashboard')).body.pregnantResidents).toBeNull();
+    expect((await call('tok-staff', 'GET', '/dashboard')).body.pregnantResidents).toBeNull();
   });
 
   it('records a health assessment as Health Personnel', async () => {

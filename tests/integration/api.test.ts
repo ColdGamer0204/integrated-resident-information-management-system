@@ -41,12 +41,17 @@ describe('authentication and permissions (NFR-002, NFR-003, FR-015)', () => {
     expect(me.body.permissions).toContain('maternal-health:read');
   });
 
-  it('blocks admin and staff from health and maternal records', async () => {
-    for (const role of ['admin', 'personnel']) {
-      expect((await call(role, 'GET', '/health-assessments')).status).toBe(403);
-      expect((await call(role, 'GET', '/pregnancies')).status).toBe(403);
-      expect((await call(role, 'GET', '/reports/maternal-health')).status).toBe(403);
-    }
+  it('blocks staff from health and maternal records', async () => {
+    expect((await call('personnel', 'GET', '/health-assessments')).status).toBe(403);
+    expect((await call('personnel', 'GET', '/pregnancies')).status).toBe(403);
+    expect((await call('personnel', 'GET', '/reports/maternal-health')).status).toBe(403);
+  });
+
+  it('lets the Administrator open everything, including health and maternal records (OI-17)', async () => {
+    expect((await call('admin', 'GET', '/health-assessments')).status).toBe(200);
+    expect((await call('admin', 'GET', '/pregnancies')).status).toBe(200);
+    expect((await call('admin', 'GET', '/reports/maternal-health')).status).toBe(200);
+    expect((await call('admin', 'GET', '/dashboard')).body.pregnantResidents).toBe(3);
   });
 
   it('blocks health personnel from editing residents', async () => {
