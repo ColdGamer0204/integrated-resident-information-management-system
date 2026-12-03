@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, configureApi, send } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { openedFromPasswordLink, supabase } from '../../lib/supabase';
 import type { Permission, Role } from '../../lib/types';
 
 export interface CurrentUser {
@@ -30,6 +30,9 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<string | null>;
   demoSignIn: (role: Role) => Promise<string | null>;
   signOut: () => Promise<void>;
+  /** Signed in from an invite or reset link and has not chosen a password yet. */
+  needsPassword: boolean;
+  setPassword: (password: string) => Promise<string | null>;
 }
 
 const DEMO_TOKEN_KEY = 'irims.demoToken';
@@ -42,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [needsPassword, setNeedsPassword] = useState(openedFromPasswordLink);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(DEMO_TOKEN_KEY);
@@ -72,7 +76,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(data.session?.access_token ?? null);
       if (!data.session) setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setToken(s?.access_token ?? null));
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      setToken(s?.access_token ?? null);
+      if (event === 'PASSWORD_RECOVERY') setNeedsPassword(true);
+    });
     return () => data.subscription.unsubscribe();
   }, [mode]);
 
@@ -126,6 +133,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (mode === 'demo') await send('POST', '/auth/logout').catch(() => {});
       else await supabase?.auth.signOut();
       clearSession();
+    },
+    needsPassword,
+    setPassword: async (password) => {
+      if (!supabase) return 'Sign-in is not configured yet.';
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) return error.message;
+      setNeedsPassword(false);
+      return null;
     },
   };
 
