@@ -65,11 +65,13 @@ The server picks the store when it starts. If `server/.env` contains `SUPABASE_U
 | `server/src/data-access/*/index.ts` | Each repository calls `collection(key, table)`, which uses Supabase when configured and the local store otherwise. Demo sessions always stay local (demo mode only). |
 | `tests/server/supabase-store.test.ts`, `tests/integration/supabase-mode.test.ts` | Check the field-to-column mapping against the migration file. Run the API in Supabase mode against an in-memory fake of the Supabase API. |
 
-**Still to do before switching a real deployment to Supabase**
-1. Load the data into Supabase (an `import-csv` target, or a one-off copy of the local store), with approval.
-2. Create the staff accounts in Supabase Auth with `app_metadata.role` (`admin` / `personnel` / `health`), and turn off public sign-up.
-3. Put the URL and keys in `server/.env` and `client/.env` (owner only, never committed), then run a read-only smoke test.
+**Status of the switch to Supabase**
+1. Done 2026-12-03: the fictional 32-resident sample (`database/seeds/sample-data.json`) was loaded into Supabase and checked by row counts. The 4,000-resident CSV set is still local only.
+2. Done 2026-12-03: public sign-up is off. Still to do: invite the three staff accounts and set `app_metadata.role` (`admin` / `personnel` / `health`). Invited staff choose their own password on the "Choose your password" screen.
+3. Still to do: the owner puts the URL and keys in the Vercel environment variables (and `server/.env` / `client/.env` locally, never committed), then runs a read-only smoke test.
 4. Performance: services still load whole tables and filter in memory. With 4,000 residents this means a few paged requests per list call. Moving search, filters and paging into repository queries is the next optimisation. Business rules do not change.
 5. Multi-table writes (for example registering a resident and adding its status history) are not one database transaction. Move them into Postgres functions if partial writes become a concern.
+
+**Hosting (Vercel)**: `vercel.json` builds both workspaces, serves `client/dist`, and sends every `/api/*` request to `api/index.mjs`, which runs the same Express app as a serverless function. The browser and API share one origin. Environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret, entered by the owner only), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. On Vercel `NODE_ENV=production`, so demo sign-in is always off.
 
 Nothing in `client/` needs to change: the client only talks to `/api`.

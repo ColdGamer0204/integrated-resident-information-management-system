@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { RequireAuth } from './components/RequireAuth';
 import { ToastProvider } from './components/Toast';
-import { AuthProvider } from './features/auth/AuthProvider';
+import { AuthProvider, useAuth } from './features/auth/AuthProvider';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DisasterDetailPage } from './features/disaster-listings/DisasterDetailPage';
 import { DisastersPage } from './features/disaster-listings/DisastersPage';
@@ -17,6 +17,7 @@ import { ResidentDetailPage } from './features/residents/ResidentDetailPage';
 import { ResidentsPage } from './features/residents/ResidentsPage';
 import type { Permission } from './lib/types';
 import { LoginPage } from './pages/LoginPage';
+import { SetPasswordPage } from './pages/SetPasswordPage';
 
 const ROUTES: [string, Permission, ReactNode][] = [
   ['/', 'dashboard:view', <DashboardPage />],
@@ -32,26 +33,34 @@ const ROUTES: [string, Permission, ReactNode][] = [
   ['/reports', 'reports:read', <ReportsPage />],
 ];
 
+/** Staff opening an invitation or password-reset link choose a password before anything else. */
+function PasswordGate({ children }: { children: ReactNode }) {
+  const { needsPassword, user } = useAuth();
+  return needsPassword && user ? <SetPasswordPage /> : <>{children}</>;
+}
+
 export function App() {
   return (
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              element={
-                <RequireAuth>
-                  <AppLayout />
-                </RequireAuth>
-              }
-            >
-              {ROUTES.map(([path, permission, page]) => (
-                <Route key={path} path={path} element={<RequireAuth permission={permission}>{page}</RequireAuth>} />
-              ))}
-              <Route path="*" element={<p className="text-slate-600">Page not found.</p>} />
-            </Route>
-          </Routes>
+          <PasswordGate>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route
+                element={
+                  <RequireAuth>
+                    <AppLayout />
+                  </RequireAuth>
+                }
+              >
+                {ROUTES.map(([path, permission, page]) => (
+                  <Route key={path} path={path} element={<RequireAuth permission={permission}>{page}</RequireAuth>} />
+                ))}
+                <Route path="*" element={<p className="text-slate-600">Page not found.</p>} />
+              </Route>
+            </Routes>
+          </PasswordGate>
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
