@@ -55,8 +55,10 @@ export function reloadLocalStore() {
   db = null;
 }
 
-type CollectionKey = Exclude<keyof LocalDatabase, 'version'>;
-type Row<K extends CollectionKey> = LocalDatabase[K][number];
+export type CollectionKey = Exclude<keyof LocalDatabase, 'version'>;
+export type Row<K extends CollectionKey> = LocalDatabase[K][number];
+/** The repository interface every store implements (local JSON now, Supabase when configured). */
+export type Collection<K extends CollectionKey> = ReturnType<typeof localCollection<K>>;
 
 /**
  * Basic CRUD over one collection. Async on purpose: the Supabase repositories that replace this

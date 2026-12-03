@@ -8,6 +8,7 @@ import { maternalHealthRouter } from './modules/maternal-health/index.js';
 import { dashboardRouter, reportsRouter } from './modules/reporting/index.js';
 import { residentsRouter } from './modules/residents/index.js';
 import { authenticate, errorHandler, requirePermission } from './request-handler/index.js';
+import { dataStore } from './data-access/supabase-store.js';
 import { authMode, config, isSupabaseConfigured } from './shared/config.js';
 
 export function createApp() {
@@ -17,7 +18,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', supabaseConfigured: isSupabaseConfigured(), authMode: authMode() });
+    res.json({ status: 'ok', supabaseConfigured: isSupabaseConfigured(), authMode: authMode(), dataStore: dataStore() });
   });
 
   app.use('/api/auth', authenticationRouter);
