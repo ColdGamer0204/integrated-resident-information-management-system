@@ -1,0 +1,26 @@
+{
+  "name": "irims",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IRIMS – Integrated Resident Information Management System (CSC 106, InnovaTech ABJI1)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "test": "vitest run",
+    "reset-data": "node -e \"require('fs').rmSync('.local-data/irims-local.json',{force:true});console.log('Local data cleared (backups in .local-data/backups are kept). Sample data reloads on next server start.')\"",
+    "import-csv": "tsx server/src/tools/import-csv.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

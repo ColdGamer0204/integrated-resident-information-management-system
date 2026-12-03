@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --color-brand-50: #eef5fb;
+  --color-brand-100: #d6e6f4;
+  --color-brand-600: #24536b;
+  --color-brand-700: #1f3a5f;
+  --color-brand-900: #132338;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/* Printable reports: hide app chrome and controls. */
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  body {
+    @apply bg-white;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  table {
+    font-size: 11px;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}
