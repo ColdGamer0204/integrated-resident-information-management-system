@@ -49,7 +49,7 @@ Taken from SRS v0.3 (sections 2.3 and 7–8) and the LW8–LW11 risks. Don't bui
 
 | Dependency | Status | Action |
 |---|---|---|
-| Supabase project (URL, anon key, service role key) | Not created; the app runs on the temporary local store | Create a hosted project at supabase.com, or a local one with Docker + Supabase CLI, then fill in `client/.env` and `server/.env`. See ARCHITECTURE.md for the files to change |
+| Supabase project (URL, anon key, service role key) | **Created:** project `IRIMS` (ref `jivvlmkhvvekkmkxdtep`, region ap-northeast-2, free plan). The app still runs on the temporary local store | The project owner copies the URL and keys into `server/.env` and `client/.env` (never committed), **after** the Supabase repositories are written. Adding the server key alone switches sign-in to Supabase while data stays local. See ARCHITECTURE.md |
 | Supabase CLI | Not installed | Optional. `npx supabase` works without installing, and is only needed for a local database or applying migrations from the CLI |
-| Database schema | Not created | Next step: `database/migrations/0001_initial_schema.sql` |
-| Git repository / GitHub remote | Not initialized | `git init`, then create the GitHub repo and add the URL to the LW10 document |
+| Database schema | **Applied 2026-12-03** via the Supabase SQL editor: `0001_initial_schema.sql` (10 tables, delete-blocking triggers) and `0002_security.sql` (RLS on, no policies, no anon/authenticated grants). Verified: RLS on all tables, the public key gets `42501 permission denied`, and resident deletes are refused | Next: Supabase repositories (`server/src/data-access/*`), then load the data. Not started: auth users, auth settings |
+| Git repository / GitHub remote | **Initialized 2026-12-03.** Remote: private repo `ColdGamer0204/integrated-resident-information-management-system` | Add the URL to the LW10 document. Future work follows LW10: `feature/…` branches and PRs into `main` |
