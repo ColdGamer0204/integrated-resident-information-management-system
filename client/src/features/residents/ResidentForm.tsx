@@ -2,7 +2,7 @@ import type { FormEvent } from 'react';
 import { CheckboxField, FormActions, SelectField, TextField } from '../../components/ui';
 import { send } from '../../lib/api';
 import { useForm } from '../../lib/hooks';
-import { CIVIL_STATUSES, PUROKS, REGISTRATION_TYPES, SEXES, type Resident, type ResidentDetail } from '../../lib/types';
+import { CIVIL_STATUSES, EDUCATION_LEVELS, PUROKS, REGISTRATION_TYPES, SEXES, type Resident, type ResidentDetail } from '../../lib/types';
 import { todayIso } from '../../lib/format';
 
 const EMPTY = {
@@ -62,7 +62,7 @@ export function ResidentForm({ resident, onSaved, onCancel }: { resident?: Resid
         <TextField label="Address" className="sm:col-span-2" value={v.address} onChange={set('address')} error={errors.address} />
         <TextField label="Contact number" placeholder="09XXXXXXXXX" value={v.contactNumber} onChange={set('contactNumber')} error={errors.contactNumber} />
         <TextField label="Occupation" value={v.occupation} onChange={set('occupation')} error={errors.occupation} />
-        <TextField label="Educational attainment" value={v.educationalAttainment} onChange={set('educationalAttainment')} error={errors.educationalAttainment} />
+        <SelectField label="Educational attainment" placeholder="Not set" hint="“… level” = still studying or did not finish" options={EDUCATION_LEVELS} value={v.educationalAttainment} onChange={set('educationalAttainment')} error={errors.educationalAttainment} />
         <TextField label="Religion" value={v.religion} onChange={set('religion')} error={errors.religion} />
         <div className="flex flex-wrap gap-6 sm:col-span-2">
           <CheckboxField label="Person with disability (PWD)" checked={v.isPwd} onChange={set('isPwd')} />

@@ -96,6 +96,16 @@ describe('residents (FR-001, FR-002, FR-006)', () => {
     expect(unassigned.body.every((r: { householdId: string | null }) => r.householdId === null)).toBe(true);
   });
 
+  it('filters by education level and only accepts listed levels', async () => {
+    const student = await call('personnel', 'POST', '/residents', { ...newResident, firstName: 'Iskolar', educationalAttainment: 'College level' });
+    expect(student.status).toBe(201);
+    const college = await call('admin', 'GET', '/residents?education=College%20level');
+    expect(college.body.map((r: { id: string }) => r.id)).toEqual([student.body.id]);
+    expect((await call('admin', 'GET', '/residents?education=High%20school%20level')).body).toEqual([]);
+    const bad = await call('personnel', 'POST', '/residents', { ...newResident, educationalAttainment: 'Grade 10' });
+    expect(bad.status).toBe(400);
+  });
+
   it('records status changes as history without deleting the resident', async () => {
     const res = await call('personnel', 'POST', `/residents/${id}/status`, { status: 'transferred-out', effectiveDate: '2026-11-01', reason: 'Moved away' });
     expect(res.status).toBe(200);

@@ -8,13 +8,14 @@ export const residentsRouter = Router();
 const canWrite = requirePermission('residents:write');
 
 residentsRouter.get('/', async (req, res) => {
-  const { q, purok, status, sex, household } = req.query;
+  const { q, purok, status, sex, education, household } = req.query;
   res.json(
     paged(await listResidents({
       q: queryParam(q),
       purok: queryParam(purok),
       status: queryParam(status),
       sex: queryParam(sex),
+      education: queryParam(education),
       household: queryParam(household),
     }), req.query),
   );

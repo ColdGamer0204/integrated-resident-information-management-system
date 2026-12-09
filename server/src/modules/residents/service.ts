@@ -10,6 +10,7 @@ import type { AuthUser } from '../../request-handler/index.js';
 import { AppError, notFound, parseInput } from '../../shared/errors.js';
 import {
   CIVIL_STATUSES,
+  EDUCATION_LEVELS,
   PUROKS,
   REGISTRATION_TYPES,
   RESIDENT_STATUSES,
@@ -52,7 +53,7 @@ export const residentInputSchema = z.object({
     'Enter a valid mobile number (e.g. 09171234567).',
   ),
   occupation: optionalText('Occupation', 80),
-  educationalAttainment: optionalText('Educational attainment', 80),
+  educationalAttainment: optionalOneOf('Educational attainment', EDUCATION_LEVELS),
   religion: optionalText('Religion', 60),
   isPwd: z.boolean().default(false),
   is4psMember: z.boolean().default(false),
@@ -96,10 +97,11 @@ export interface ResidentFilter {
   purok?: string;
   status?: string;
   sex?: string;
+  education?: string;
   household?: string; // 'none' = not assigned to a household
 }
 
-/** FR-002: search by name, resident ID, household number or address; filter by purok, status, sex, household. */
+/** FR-002: search by name, resident ID, household number or address; filter by purok, status, sex, education, household. */
 export async function listResidents(filter: ResidentFilter = {}): Promise<ResidentListItem[]> {
   const [residents, households] = await Promise.all([residentRepository.list(), householdRepository.list()]);
   return residents
@@ -110,6 +112,7 @@ export async function listResidents(filter: ResidentFilter = {}): Promise<Reside
         (!filter.purok || r.purok === filter.purok) &&
         (!filter.status || r.status === filter.status) &&
         (!filter.sex || r.sex === filter.sex) &&
+        (!filter.education || r.educationalAttainment === filter.education) &&
         (!filter.household || (filter.household === 'none' ? !r.householdId : r.householdId === filter.household)),
     )
     .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName));
