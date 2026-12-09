@@ -97,6 +97,10 @@ The `.env` files are optional for now. Without Supabase keys the app runs in **d
 - **Data:** records are saved in a local JSON file, `.local-data/irims-local.json`. On first start it is created from the fictional sample data in `database/seeds/sample-data.json`, and it is kept across browser refreshes and server restarts.
 - **Reset:** `npm run reset-data` clears the local data (backups are kept). The sample data reloads on the next start.
 
+### Importing residents from CSV in the app (Administrator)
+
+Signed in as Administrator, open **Import CSV** in the menu, choose the residents and households CSV files (same columns as the files in `database/imports/`), click **Check files**, then **Import**. Nothing is written if any row has a problem, and records already stored are skipped, so the same files can be imported again safely. Each file can be up to 2 MB.
+
 ### Importing the large fictional dataset (4,000 residents / 800 households)
 
 The CSV files are in `database/imports/` (fictional data only). Stop IRIMS first, because the running server keeps the data in memory and would overwrite the import. Then:

@@ -142,6 +142,24 @@ describe('IRIMS API with Supabase configured', () => {
     expect(fake.tables.activity_log.find((x) => x.entity_id === a.body.id)).toMatchObject({ sensitive: true });
   });
 
+  it('imports CSV files into the Supabase tables as Administrator (OI-18)', async () => {
+    const csv = {
+      householdsCsv: 'Household ID,Household Name,Purok,Household Head,Number of Members\nHH-9201,Cloud Household,Purok 2,Ana Reyes Cloud,2\n',
+      residentsCsv:
+        'Resident ID,First Name,Middle Name,Last Name,Sex,Age,Household ID,Household Name,Purok,Relationship to Household Head,Status\n' +
+        'RES-92001,Ana,Reyes,Cloud,Female,40,HH-9201,Cloud Household,Purok 2,Household Head,Active\n' +
+        'RES-92002,Ben,Reyes,Cloud,Male,12,HH-9201,Cloud Household,Purok 2,Son,Active\n',
+    };
+    expect((await call('tok-staff', 'POST', '/imports/csv', csv)).status).toBe(403);
+    const res = await call('tok-admin', 'POST', '/imports/csv', csv);
+    expect(res.body).toMatchObject({ ok: true, added: { residents: 2, households: 1 }, verified: true });
+    expect(row('households', 'HH-9201')).toMatchObject({ household_number: 'HH-9201', purok: 'Purok 2' });
+    expect(row('residents', 'RES-92002')).toMatchObject({ household_id: 'HH-9201', status: 'active' });
+    expect(fake.tables.household_memberships.filter((m) => m.household_id === 'HH-9201')).toHaveLength(2);
+    expect(fake.tables.resident_status_history.find((h) => h.resident_id === 'RES-92001')).toMatchObject({ recorded_by: 'admin@barangay.test' });
+    expect((await call('tok-admin', 'POST', '/imports/csv', csv)).body).toMatchObject({ added: { residents: 0, households: 0 }, skippedExisting: { residents: 2, households: 1 } });
+  });
+
   it('never touches the local JSON store when Supabase is configured', () => {
     expect(existsSync(process.env.IRIMS_DATA_FILE!)).toBe(false);
   });

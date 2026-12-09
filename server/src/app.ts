@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { authenticationRouter } from './modules/authentication/index.js';
+import { csvImportRouter } from './modules/csv-import/index.js';
 import { disasterListingsRouter } from './modules/disaster-listings/index.js';
 import { healthAssessmentRouter } from './modules/health-assessment/index.js';
 import { householdsRouter } from './modules/households/index.js';
@@ -15,6 +16,8 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: config.clientOrigin }));
+  // CSV import sends whole files, so its route reads larger bodies; every other route keeps 100 kB.
+  app.use('/api/imports', express.json({ limit: '6mb' }));
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
@@ -32,6 +35,7 @@ export function createApp() {
   app.use('/api/health-assessments', authenticate, requirePermission('health-assessment:read'), healthAssessmentRouter);
   app.use('/api/pregnancies', authenticate, requirePermission('maternal-health:read'), maternalHealthRouter);
   app.use('/api/reports', authenticate, requirePermission('reports:read'), reportsRouter);
+  app.use('/api/imports', authenticate, requirePermission('residents:import'), csvImportRouter);
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
   app.use(errorHandler);

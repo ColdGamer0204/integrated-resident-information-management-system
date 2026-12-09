@@ -11,6 +11,8 @@ export const demoSessionRepository = localCollection('sessions');
 
 export const activityRepository = {
   list: activities.list,
+  /** Stores a ready-made entry (bulk CSV import). */
+  add: activities.insert,
   async record(
     user: AuthUser,
     action: string,

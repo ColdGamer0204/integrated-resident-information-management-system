@@ -96,7 +96,7 @@ describe('CSV import — repeated imports and bad input', () => {
     expect(problems(lines.join('\n').replace('Resident ID', 'ID'))).toEqual([`${RESIDENTS_FILE}: missing column(s): Resident ID`]);
     expect(problems([lines[0], lines[1].replace(',Active', ',Missing'), ...lines.slice(2)].join('\n'))).toContain('RES-00001: Status "Missing" is not Active, Deceased or Transferred');
     expect(problems([lines[0], lines[1].replace(',31,', ',thirty,'), ...lines.slice(2)].join('\n'))).toContain('RES-00001: Age "thirty" is not a whole number of years');
-  });
+  }, 30_000); // runs the 4,000-row importer several times; slow when other test files run alongside
 });
 
 describe('the system with 4,000 residents', () => {

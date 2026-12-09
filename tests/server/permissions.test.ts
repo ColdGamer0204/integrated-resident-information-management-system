@@ -12,6 +12,10 @@ describe('role permissions', () => {
     }
   });
 
+  it('allows the bulk CSV import to the Administrator only (OI-18)', () => {
+    for (const role of ROLES) expect(hasPermission(role, 'residents:import')).toBe(role === 'admin');
+  });
+
   it('denies everything when no role is assigned', () => {
     expect(hasPermission(null, 'dashboard:view')).toBe(false);
   });

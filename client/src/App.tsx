@@ -4,6 +4,7 @@ import { AppLayout } from './components/AppLayout';
 import { RequireAuth } from './components/RequireAuth';
 import { ToastProvider } from './components/Toast';
 import { AuthProvider, useAuth } from './features/auth/AuthProvider';
+import { CsvImportPage } from './features/csv-import/CsvImportPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DisasterDetailPage } from './features/disaster-listings/DisasterDetailPage';
 import { DisastersPage } from './features/disaster-listings/DisastersPage';
@@ -31,6 +32,7 @@ const ROUTES: [string, Permission, ReactNode][] = [
   ['/maternal-health', 'maternal-health:read', <MaternalHealthPage />],
   ['/maternal-health/:id', 'maternal-health:read', <PregnancyDetailPage />],
   ['/reports', 'reports:read', <ReportsPage />],
+  ['/import', 'residents:import', <CsvImportPage />],
 ];
 
 /** Staff opening an invitation or password-reset link choose a password before anything else. */

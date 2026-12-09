@@ -16,6 +16,9 @@ export async function startTestServer(startingData?: object) {
 
   const { createApp } = await import('../../server/src/app');
   const server = createApp().listen(0);
+  // A slow synchronous test can outlast Node's 5 s keep-alive; the next request would then reuse a
+  // socket the server is closing (ECONNRESET). Keep idle sockets open longer than any test.
+  server.keepAliveTimeout = 60_000;
   await new Promise((r) => server.once('listening', r));
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
   const tokens: Record<string, string> = {};

@@ -88,21 +88,21 @@ export function buildImport(
   current: LocalDatabase,
   residentsCsv: string,
   householdsCsv: string,
-  { replace = false, on = today(), now = new Date().toISOString() } = {},
+  { replace = false, on = today(), now = new Date().toISOString(), residentsFile = RESIDENTS_FILE, householdsFile = HOUSEHOLDS_FILE, by = IMPORTED_BY } = {},
 ): { db: LocalDatabase; report: ImportReport } {
   const problems: string[] = [];
   const warnings: string[] = [];
-  const R = parseCsv(residentsCsv, RESIDENT_COLUMNS, RESIDENTS_FILE);
-  const H = parseCsv(householdsCsv, HOUSEHOLD_COLUMNS, HOUSEHOLDS_FILE);
+  const R = parseCsv(residentsCsv, RESIDENT_COLUMNS, residentsFile);
+  const H = parseCsv(householdsCsv, HOUSEHOLD_COLUMNS, householdsFile);
 
   // ---- integrity of the files themselves ----
   const dupes = (ids: string[]) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
   const hIds = H.map((h) => h['Household ID']);
   const rIds = R.map((r) => r['Resident ID']);
-  for (const id of dupes(hIds)) problems.push(`${HOUSEHOLDS_FILE}: duplicate Household ID ${id}`);
-  for (const id of dupes(rIds)) problems.push(`${RESIDENTS_FILE}: duplicate Resident ID ${id}`);
-  if (hIds.some((id) => !id)) problems.push(`${HOUSEHOLDS_FILE}: a row has no Household ID`);
-  if (rIds.some((id) => !id)) problems.push(`${RESIDENTS_FILE}: a row has no Resident ID`);
+  for (const id of dupes(hIds)) problems.push(`${householdsFile}: duplicate Household ID ${id}`);
+  for (const id of dupes(rIds)) problems.push(`${residentsFile}: duplicate Resident ID ${id}`);
+  if (hIds.some((id) => !id)) problems.push(`${householdsFile}: a row has no Household ID`);
+  if (rIds.some((id) => !id)) problems.push(`${residentsFile}: a row has no Resident ID`);
 
   const csvHouseholds = new Map(H.map((h) => [h['Household ID'], h]));
   const members = new Map<string, Record<string, string>[]>();
@@ -227,8 +227,8 @@ export function buildImport(
       fromStatus: null,
       toStatus: status,
       effectiveDate: on,
-      reason: `Imported from ${RESIDENTS_FILE} (status: ${r.Status}; birthdate estimated from age ${age})`,
-      recordedBy: IMPORTED_BY,
+      reason: `Imported from ${residentsFile} (status: ${r.Status}; birthdate estimated from age ${age})`,
+      recordedBy: by,
       recordedAt: now,
     });
     if (householdId) {
@@ -243,7 +243,7 @@ export function buildImport(
     db.activities.push({
       id: `act-import-${now}`,
       at: now,
-      userEmail: IMPORTED_BY,
+      userEmail: by,
       action: 'Imported residents and households from CSV',
       entityType: 'household',
       entityId: 'import',

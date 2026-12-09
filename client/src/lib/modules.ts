@@ -18,4 +18,5 @@ export const MODULES: ModuleInfo[] = [
   { path: '/health-assessment', label: 'Health Assessment', description: 'Resident health assessment records', permission: 'health-assessment:read', requirements: 'FR-011', sensitive: true },
   { path: '/maternal-health', label: 'Maternal Health', description: 'Pregnancy and prenatal check-ups', permission: 'maternal-health:read', requirements: 'FR-009, FR-010', sensitive: true },
   { path: '/reports', label: 'Reports', description: 'Printable summaries and listings', permission: 'reports:read', requirements: 'FR-014' },
+  { path: '/import', label: 'Import CSV', description: 'Add many residents and households from CSV files', permission: 'residents:import', requirements: 'OI-18 (provisional)' },
 ];
