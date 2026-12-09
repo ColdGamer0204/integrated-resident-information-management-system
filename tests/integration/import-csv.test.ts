@@ -104,6 +104,11 @@ describe('the system with 4,000 residents', () => {
     const d = (await t.call('admin', 'GET', '/dashboard')).body;
     expect(d.residents).toMatchObject({ total: 4000, active: 3845, deceased: 75, transferred: 80, withoutHousehold: 0 });
     expect(d.households).toBe(800);
+    // Analytics are real aggregates: each chart adds up to the active residents.
+    const sum = (rows: { count: number }[]) => rows.reduce((n, r) => n + r.count, 0);
+    expect(sum(d.analytics.byAgeGroup)).toBe(3845);
+    expect(sum(d.analytics.byPurok)).toBe(3845);
+    expect(d.analytics.byAgeGroup.map((g: { label: string }) => g.label)).toEqual(['0-5', '6-12', '13-17', '18-59', '60+']);
   });
 
   it('searches residents by first name, last name and Resident ID', async () => {

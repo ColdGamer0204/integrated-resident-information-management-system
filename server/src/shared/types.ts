@@ -265,6 +265,11 @@ export interface DashboardSummary {
     female: number;
     withoutHousehold: number;
   };
+  /** Analytics on active residents: counts only, never names or health details. */
+  analytics: {
+    byAgeGroup: { label: string; count: number }[];
+    byPurok: { label: string; count: number }[];
+  };
   households: number;
   disasters: number;
   pregnantResidents: number | null; // null when the role may not see maternal data

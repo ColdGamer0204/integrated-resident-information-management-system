@@ -41,6 +41,11 @@ export function DashboardPage() {
         <StatCard label="Transferred" value={r.transferred} note="Records kept" />
       </div>
 
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <BarChart title="Active residents by age group" rows={data.analytics.byAgeGroup} />
+        <BarChart title="Active residents by purok" rows={data.analytics.byPurok} />
+      </div>
+
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card title="Recent activity" className="lg:col-span-2">
           {data.recentActivities.length === 0 ? (
@@ -76,5 +81,29 @@ export function DashboardPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+// ponytail: plain CSS bars instead of a chart library; enough for counts and prints cleanly.
+function BarChart({ title, rows }: { title: string; rows: { label: string; count: number }[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return (
+    <Card title={title}>
+      {rows.length === 0 ? (
+        <p className="text-sm text-slate-500">No active residents yet.</p>
+      ) : (
+        <ul className="grid gap-2">
+          {rows.map((r) => (
+            <li key={r.label} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2 text-sm">
+              <span className="truncate text-slate-600">{r.label}</span>
+              <span className="h-4 rounded bg-brand-50" aria-hidden="true">
+                <span className="block h-4 rounded bg-brand-600" style={{ width: `${(r.count / max) * 100}%` }} />
+              </span>
+              <span className="text-right font-medium text-slate-900">{r.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
