@@ -22,7 +22,7 @@ import {
 import { ApiError, send } from '../../lib/api';
 import { capitalize, formatDate, formatDateTime, todayIso } from '../../lib/format';
 import { useApi, useForm } from '../../lib/hooks';
-import { RELATIONSHIPS, RESIDENT_STATUSES, type HouseholdListItem, type ResidentDetail } from '../../lib/types';
+import { RELATIONSHIPS, RESIDENT_STATUSES, type HouseholdDetail, type HouseholdListItem, type ResidentDetail } from '../../lib/types';
 import { useAuth } from '../auth/AuthProvider';
 import { ResidentForm } from './ResidentForm';
 
@@ -131,6 +131,8 @@ export function ResidentDetailPage() {
         </Card>
       </div>
 
+      {r.household && <HouseholdMembersCard householdId={r.household.id} householdNumber={r.household.householdNumber} currentId={r.id} />}
+
       {r.householdHistory.length > 0 && (
         <Card title="Household membership history" className="mt-6">
           <DataTable
@@ -229,6 +231,41 @@ export function ResidentDetailPage() {
         onConfirm={removeFromHousehold}
       />
     </div>
+  );
+}
+
+/** Everyone in the resident's current household, so staff can move between members without going back to the household page. */
+function HouseholdMembersCard({ householdId, householdNumber, currentId }: { householdId: string; householdNumber: string; currentId: string }) {
+  const { data: h, error, reload } = useApi<HouseholdDetail>(`/households/${householdId}`);
+  return (
+    <Card title={`Members of household ${householdNumber}`} className="mt-6">
+      {error ? (
+        <ErrorMessage message={error} onRetry={reload} />
+      ) : !h ? (
+        <Loading />
+      ) : (
+        <DataTable
+          caption={`Members of household ${householdNumber}`}
+          rows={h.members}
+          rowKey={(m) => m.id}
+          columns={[
+            {
+              header: 'Name',
+              cell: (m) =>
+                m.id === currentId ? (
+                  <span className="font-medium">{m.fullName} <span className="text-xs text-slate-500">(this resident)</span></span>
+                ) : (
+                  <Link to={`/residents/${m.id}`} className="font-medium text-brand-700 hover:underline">{m.fullName}</Link>
+                ),
+            },
+            { header: 'Relationship', cell: (m) => m.relationshipToHead ?? '—' },
+            { header: 'Sex', cell: (m) => capitalize(m.sex) },
+            { header: 'Age', cell: (m) => m.age },
+            { header: 'Status', cell: (m) => <StatusBadge status={m.status} /> },
+          ]}
+        />
+      )}
+    </Card>
   );
 }
 
