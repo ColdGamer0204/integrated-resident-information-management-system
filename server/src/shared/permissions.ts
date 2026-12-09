@@ -14,6 +14,8 @@ export const PERMISSIONS = [
   'residents:write',
   // Correcting a mistaken status (e.g. wrongly marked deceased). Administrator only — PROVISIONAL (OI-15).
   'residents:correct-status',
+  // Bulk import of residents and households from CSV files. Administrator only — PROVISIONAL (OI-18).
+  'residents:import',
   'households:read',
   'households:write',
   'disaster-listings:read',
@@ -34,6 +36,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'residents:read',
     'residents:write',
     'residents:correct-status',
+    'residents:import',
     'households:read',
     'households:write',
     'disaster-listings:read',

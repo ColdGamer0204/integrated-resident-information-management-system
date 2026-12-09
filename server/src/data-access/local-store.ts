@@ -79,6 +79,11 @@ export function localCollection<K extends CollectionKey>(key: K) {
       saveDb();
       return row;
     },
+    /** Adds many rows with one save (bulk CSV import). */
+    async insertMany(list: Row<K>[]): Promise<void> {
+      rows().push(...structuredClone(list));
+      saveDb();
+    },
     async update(id: string, patch: Partial<Row<K>>): Promise<Row<K>> {
       const row = rows().find((r) => r.id === id);
       if (!row) throw new Error(`${key} ${id} not found`);

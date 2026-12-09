@@ -47,6 +47,8 @@ const ROUTES: [method: string, path: string, needs: Permission[], body?: unknown
   ['GET', '/reports/disasters', ['reports:read', 'disaster-listings:read']],
   ['GET', '/reports/health-assessments', ['reports:read', 'health-assessment:read']],
   ['GET', '/reports/maternal-health', ['reports:read', 'maternal-health:read']],
+  ['POST', '/imports/csv/preview', ['residents:import'], {}],
+  ['POST', '/imports/csv', ['residents:import'], {}],
 ];
 
 describe('API permission matrix', () => {

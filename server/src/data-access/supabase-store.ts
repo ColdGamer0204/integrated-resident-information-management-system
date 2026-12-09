@@ -62,6 +62,12 @@ export function supabaseCollection<K extends CollectionKey>(table: string, db: D
       check(await db().from(table).insert(toRow(row)), `insert into ${table}`);
       return row;
     },
+    /** Bulk insert in batches of 500 rows per request (CSV import). */
+    async insertMany(list: Row<K>[]) {
+      for (let i = 0; i < list.length; i += 500) {
+        check(await db().from(table).insert(list.slice(i, i + 500).map(toRow)), `insert into ${table}`);
+      }
+    },
     async update(id: string, patch: Partial<Row<K>>) {
       const row = check(await db().from(table).update(toRow(patch)).eq('id', id).select().maybeSingle(), `update ${table}`);
       if (!row) throw new Error(`${table} ${id} not found`);
@@ -119,6 +125,9 @@ export function supabaseDisasterCollection(db: Db = getSupabaseAdmin): Collectio
       const updated = await self.get(id);
       if (!updated) throw new Error(`disasters ${id} not found`);
       return updated;
+    },
+    async insertMany(list: Disaster[]) {
+      for (const d of list) await self.insert(d);
     },
     remove: base.remove,
   };
