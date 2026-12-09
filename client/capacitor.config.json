@@ -1,0 +1,9 @@
+{
+  "appId": "com.innovatech.irims",
+  "appName": "IRIMS",
+  "webDir": "dist",
+  "server": {
+    "url": "https://irims-omega.vercel.app",
+    "androidScheme": "https"
+  }
+}
