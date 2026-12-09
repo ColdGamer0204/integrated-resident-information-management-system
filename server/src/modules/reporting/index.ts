@@ -4,7 +4,7 @@ import { requirePermission } from '../../request-handler/index.js';
 import { nowIso } from '../../shared/ids.js';
 import { hasPermission } from '../../shared/permissions.js';
 import type { DashboardSummary } from '../../shared/types.js';
-import { queryParam } from '../../shared/validation.js';
+import { ageOn, queryParam } from '../../shared/validation.js';
 import { getDisaster, listDisasters } from '../disaster-listings/service.js';
 import { listHouseholds } from '../households/service.js';
 import { listAssessments } from '../health-assessment/service.js';
@@ -20,6 +20,15 @@ import { listResidents } from '../residents/service.js';
 const count = <T>(rows: T[], key: (r: T) => string) =>
   rows.reduce<Record<string, number>>((acc, r) => ((acc[key(r) || 'Not set'] = (acc[key(r) || 'Not set'] ?? 0) + 1), acc), {});
 
+// Age groups used in barangay profiling; 60+ are senior citizens (RA 9994).
+const AGE_GROUPS: [string, number, number][] = [
+  ['0-5', 0, 5],
+  ['6-12', 6, 12],
+  ['13-17', 13, 17],
+  ['18-59', 18, 59],
+  ['60+', 60, Infinity],
+];
+
 export const dashboardRouter = Router();
 
 dashboardRouter.get('/', async (req, res) => {
@@ -31,6 +40,8 @@ dashboardRouter.get('/', async (req, res) => {
     hasPermission(role, 'disaster-listings:read') ? listDisasters() : Promise.resolve([]),
     activityRepository.list(),
   ]);
+  const active = residents.filter((r) => r.status === 'active');
+  const ages = active.map((r) => ageOn(r.birthDate));
   const summary: DashboardSummary = {
     residents: {
       total: residents.length,
@@ -40,6 +51,12 @@ dashboardRouter.get('/', async (req, res) => {
       male: residents.filter((r) => r.status === 'active' && r.sex === 'male').length,
       female: residents.filter((r) => r.status === 'active' && r.sex === 'female').length,
       withoutHousehold: residents.filter((r) => r.status === 'active' && !r.householdId).length,
+    },
+    analytics: {
+      byAgeGroup: AGE_GROUPS.map(([label, min, max]) => ({ label, count: ages.filter((a) => a >= min && a <= max).length })),
+      byPurok: Object.entries(count(active, (r) => r.purok))
+        .map(([label, n]) => ({ label, count: n }))
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })),
     },
     households: households.length,
     disasters: disasters.length,
