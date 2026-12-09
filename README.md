@@ -113,6 +113,22 @@ npm run import-csv                # later runs: adds only IDs not already presen
 - The output lists data-quality warnings (see OPEN_ITEMS OI-16) and a final verification of counts, IDs and household links.
 - **Not secure:** demo mode is for development only. Anyone who can reach the dev server can sign in as any role, and the data file is not encrypted. Never enter real resident or health information. Demo sign-in is switched off when `NODE_ENV=production` or when Supabase keys are set.
 
+## Android App (Capacitor)
+
+`client/android/` is a Capacitor 7 Android project. The app opens the live IRIMS site (https://irims-omega.vercel.app, set in `client/capacitor.config.json`), so it always runs the current version and uses the same sign-in and role checks as the website.
+
+Build the APK (needs JDK 21 and the Android SDK with platform 35; set `JAVA_HOME`, and `sdk.dir` in `client/android/local.properties`):
+
+```bash
+npm run build -w client
+cd client
+npx cap sync android
+cd android
+./gradlew assembleDebug        # output: app/build/outputs/apk/debug/app-debug.apk
+```
+
+Install it on an Android phone by copying the APK over and allowing "Install unknown apps" for the file manager, or with `adb install app-debug.apk`.
+
 ## Scripts (run from the project root)
 
 | Command | Purpose |
