@@ -13,6 +13,19 @@ export const SEXES = ['male', 'female'] as const;
 // LW7 UC-04: active, deceased, transferred in/out. "Transferred in" is a registration type (the resident is active).
 export const RESIDENT_STATUSES = ['active', 'deceased', 'transferred-out'] as const;
 export const REGISTRATION_TYPES = ['Existing resident', 'Newborn', 'Transferred in'] as const;
+// "… level" = still studying or did not finish that level; used by the Education filter on the Residents page.
+export const EDUCATION_LEVELS = [
+  'No formal education',
+  'Pre-school / Daycare',
+  'Elementary level',
+  'Elementary graduate',
+  'High school level',
+  'High school graduate',
+  'Vocational',
+  'College level',
+  'College graduate',
+  'Postgraduate',
+] as const;
 export const CIVIL_STATUSES = ['single', 'married', 'widowed', 'separated', 'live-in'] as const;
 export const RELATIONSHIPS = [
   'Head',

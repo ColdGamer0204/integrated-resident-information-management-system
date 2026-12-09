@@ -5,7 +5,7 @@ import { Button, DataTable, EmptyState, ErrorMessage, FilterBar, Loading, Modal,
 import { withQuery } from '../../lib/api';
 import { capitalize } from '../../lib/format';
 import { useApi, useDebounced } from '../../lib/hooks';
-import { PUROKS, RESIDENT_STATUSES, SEXES, type Page, type ResidentListItem } from '../../lib/types';
+import { EDUCATION_LEVELS, PUROKS, RESIDENT_STATUSES, SEXES, type Page, type ResidentListItem } from '../../lib/types';
 
 const PAGE_SIZE = 50;
 import { useAuth } from '../auth/AuthProvider';
@@ -19,12 +19,13 @@ export function ResidentsPage() {
   const [purok, setPurok] = useState('');
   const [status, setStatus] = useState('');
   const [sex, setSex] = useState('');
+  const [education, setEducation] = useState('');
   const [household, setHousehold] = useState('');
   const [adding, setAdding] = useState(false);
   const [page, setPage] = useState(1);
   const search = useDebounced(q);
   // Filtering and paging happen on the server, so only one page of rows is sent and rendered.
-  const filters = { q: search, purok, status, sex, household };
+  const filters = { q: search, purok, status, sex, education, household };
   const filterKey = JSON.stringify(filters);
   const [lastKey, setLastKey] = useState(filterKey);
   if (filterKey !== lastKey) {
@@ -46,6 +47,7 @@ export function ResidentsPage() {
         <SelectField label="Purok" placeholder="All puroks" options={PUROKS} value={purok} onChange={setPurok} />
         <SelectField label="Status" placeholder="All statuses" options={RESIDENT_STATUSES} value={status} onChange={setStatus} />
         <SelectField label="Sex" placeholder="All" options={SEXES} value={sex} onChange={setSex} />
+        <SelectField label="Education" placeholder="All levels" options={EDUCATION_LEVELS} value={education} onChange={setEducation} />
         <SelectField label="Household" placeholder="Any" options={[{ value: 'none', label: 'Not assigned' }]} value={household} onChange={setHousehold} />
       </FilterBar>
 
@@ -74,6 +76,7 @@ export function ResidentsPage() {
               { header: 'Sex', cell: (r) => capitalize(r.sex) },
               { header: 'Age', cell: (r) => r.age },
               { header: 'Purok', cell: (r) => r.purok || '—' },
+              { header: 'Education', cell: (r) => r.educationalAttainment || <span className="text-slate-400">—</span> },
               { header: 'Household', cell: (r) => r.householdNumber ?? <span className="text-slate-400">Not assigned</span> },
               { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
             ]}
