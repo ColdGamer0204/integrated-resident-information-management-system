@@ -126,12 +126,15 @@ Build the APK (needs JDK 21 and the Android SDK with platform 35; set `JAVA_HOME
 ```bash
 npm run build -w client
 cd client
+rm dist/IRIMS.apk             # keep the old APK out of the new one
 npx cap sync android
 cd android
 ./gradlew assembleDebug        # output: app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Install it on an Android phone by copying the APK over and allowing "Install unknown apps" for the file manager, or with `adb install app-debug.apk`.
+
+The **Download app** button (sign-in page and top bar) serves `client/public/IRIMS.apk`. After rebuilding, copy the new APK over that file. Normal website changes don't need a rebuild.
 
 ## Scripts (run from the project root)
 
