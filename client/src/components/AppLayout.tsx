@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider';
 import { ROLE_LABELS } from '../lib/format';
 import { MODULES } from '../lib/modules';
+import { DownloadAppLink } from './DownloadAppLink';
 import { Button } from './ui';
 
 export function AppLayout() {
@@ -38,7 +39,7 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
+        <header className="no-print flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-200 bg-white px-6 py-3">
           <div className="flex items-center gap-3 text-sm">
             {mode === 'demo' && (
               <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900" title="Supabase not connected: demo sign-in and local sample data">
@@ -50,9 +51,12 @@ export function AppLayout() {
               <p className="text-xs text-slate-500">{user?.role ? ROLE_LABELS[user.role] : 'No role assigned'}</p>
             </div>
           </div>
-          <Button variant="secondary" onClick={signOut}>
-            Sign out
-          </Button>
+          <div className="flex gap-2">
+            <DownloadAppLink />
+            <Button variant="secondary" onClick={signOut}>
+              Sign out
+            </Button>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
           <Outlet />

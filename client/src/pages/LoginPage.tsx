@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
+import { DownloadAppLink } from '../components/DownloadAppLink';
 import { Button, Loading, TextField } from '../components/ui';
 import { useAuth } from '../features/auth/AuthProvider';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -103,6 +104,11 @@ export function LoginPage() {
             {error}
           </p>
         )}
+
+        <div className="mt-6 border-t border-slate-200 pt-4 text-center">
+          <DownloadAppLink className="w-full" />
+          <p className="mt-2 text-xs text-slate-500">For Android phones. Needs internet.</p>
+        </div>
       </div>
     </div>
   );
