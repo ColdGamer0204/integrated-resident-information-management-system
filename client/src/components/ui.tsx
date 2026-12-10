@@ -226,7 +226,7 @@ export function BarChart({ title, rows, empty = 'No active residents yet.' }: { 
       ) : (
         <ul className="grid gap-2">
           {rows.map((r) => (
-            <li key={r.label} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2 text-sm">
+            <li key={r.label} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-2 text-sm">
               <span className="truncate text-slate-600">{r.label}</span>
               <span className="h-4 rounded bg-brand-50" aria-hidden="true">
                 <span className="block h-4 rounded bg-brand-600" style={{ width: `${(r.count / max) * 100}%` }} />

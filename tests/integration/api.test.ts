@@ -14,7 +14,7 @@ const newResident = {
   sex: 'female',
   birthDate: '1995-05-05',
   civilStatus: 'married',
-  purok: 'Purok 2',
+  purok: 'Purok Narra',
   address: '1 Test St.',
   contactNumber: '09170000000',
   occupation: '',
@@ -124,7 +124,7 @@ describe('households (FR-003, FR-004, FR-005)', () => {
   let residentId = '';
 
   it('creates a household and rejects a duplicate number', async () => {
-    const hh = { householdNumber: 'HH-9001', purok: 'Purok 2', address: '5 Test Rd.', residencyType: 'Owned', yearsOfResidency: 3 };
+    const hh = { householdNumber: 'HH-9001', purok: 'Purok Narra', address: '5 Test Rd.', residencyType: 'Owned', yearsOfResidency: 3 };
     const created = await call('personnel', 'POST', '/households', hh);
     expect(created.status).toBe(201);
     hhId = created.body.id;
@@ -228,8 +228,8 @@ describe('maternal health (FR-009, FR-010)', () => {
 
 describe('reports (FR-014) and persistence', () => {
   it('builds resident and household reports with summaries', async () => {
-    const r = await call('admin', 'GET', '/reports/residents?status=active&purok=Purok%201');
-    expect(r.body.rows.every((x: { purok: string; status: string }) => x.purok === 'Purok 1' && x.status === 'active')).toBe(true);
+    const r = await call('admin', 'GET', '/reports/residents?status=active&purok=Purok%20Yakal');
+    expect(r.body.rows.every((x: { purok: string; status: string }) => x.purok === 'Purok Yakal' && x.status === 'active')).toBe(true);
     expect(r.body.summary.total).toBe(r.body.rows.length);
     const h = await call('admin', 'GET', '/reports/households');
     expect(h.body.summary.total).toBeGreaterThanOrEqual(8);
