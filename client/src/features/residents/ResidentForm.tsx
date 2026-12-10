@@ -26,12 +26,12 @@ const EMPTY = {
 /** Register (FR-001 / FR-007 newborn) or edit a resident. Required: name, sex, birthdate (OI-01). */
 export function ResidentForm({ resident, onSaved, onCancel }: { resident?: Resident; onSaved: (r: ResidentDetail) => void; onCancel: () => void }) {
   const initial = resident ? (Object.fromEntries(Object.keys(EMPTY).map((k) => [k, resident[k as keyof Resident]])) as typeof EMPTY) : EMPTY;
-  const { values: v, set, errors, formError, submitting, submit } = useForm({ ...initial, registrationType: 'Existing resident' });
+  const { values: v, set, errors, formError, submitting, submit } = useForm({ ...initial, registrationType: 'Existing resident', registeredOn: todayIso() });
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const saved = await submit(() =>
-      resident ? send<ResidentDetail>('PUT', `/residents/${resident.id}`, v) : send<ResidentDetail>('POST', '/residents', v), // registrationType is ignored on edit
+      resident ? send<ResidentDetail>('PUT', `/residents/${resident.id}`, v) : send<ResidentDetail>('POST', '/residents', v), // registrationType and registeredOn are ignored on edit
     );
     if (saved) onSaved(saved);
   }
@@ -43,12 +43,23 @@ export function ResidentForm({ resident, onSaved, onCancel }: { resident?: Resid
           <SelectField
             label="Registration type"
             required
-            className="sm:col-span-2"
             hint="Newborn (FR-007) or transferred in (moving into the barangay) is recorded in the status history."
             options={REGISTRATION_TYPES.map((x) => ({ value: x, label: x }))}
             value={v.registrationType}
             onChange={set('registrationType')}
             error={errors.registrationType}
+          />
+        )}
+        {!resident && (
+          <TextField
+            label="Date registered"
+            type="date"
+            required
+            max={todayIso()}
+            hint="For residents from previous years, enter the original date. The yearly report uses it."
+            value={v.registeredOn}
+            onChange={set('registeredOn')}
+            error={errors.registeredOn}
           />
         )}
         <TextField label="First name" required value={v.firstName} onChange={set('firstName')} error={errors.firstName} autoFocus />
