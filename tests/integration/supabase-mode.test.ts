@@ -84,7 +84,7 @@ describe('IRIMS API with Supabase configured', () => {
   it('registers a resident into the residents, status history and activity tables', async () => {
     const created = await call('tok-staff', 'POST', '/residents', {
       firstName: 'Supa', middleName: '', lastName: 'Base', suffix: '', sex: 'female', birthDate: '1999-09-09', civilStatus: 'single',
-      purok: 'Purok 7', address: '', contactNumber: '', occupation: '', educationalAttainment: '', religion: '', isPwd: false, is4psMember: true,
+      purok: 'Purok Yakal', address: '', contactNumber: '', occupation: '', educationalAttainment: '', religion: '', isPwd: false, is4psMember: true,
     });
     expect(created.status).toBe(201);
     const stored = row('residents', created.body.id);
@@ -109,7 +109,7 @@ describe('IRIMS API with Supabase configured', () => {
   });
 
   it('creates households with a name and rejects a duplicate number', async () => {
-    const hh = { householdNumber: 'HH-9100', householdName: 'Base Household', purok: 'Purok 8', address: '9 Cloud St.', residencyType: 'Owned', yearsOfResidency: 2 };
+    const hh = { householdNumber: 'HH-9100', householdName: 'Base Household', purok: 'Purok Narra', address: '9 Cloud St.', residencyType: 'Owned', yearsOfResidency: 2 };
     const created = await call('tok-staff', 'POST', '/households', hh);
     expect(created.status).toBe(201);
     expect(row('households', created.body.id)).toMatchObject({ household_number: 'HH-9100', household_name: 'Base Household', years_of_residency: 2 });
@@ -144,16 +144,16 @@ describe('IRIMS API with Supabase configured', () => {
 
   it('imports CSV files into the Supabase tables as Administrator (OI-18)', async () => {
     const csv = {
-      householdsCsv: 'Household ID,Household Name,Purok,Household Head,Number of Members\nHH-9201,Cloud Household,Purok 2,Ana Reyes Cloud,2\n',
+      householdsCsv: 'Household ID,Household Name,Purok,Household Head,Number of Members\nHH-9201,Cloud Household,Purok Narra,Ana Reyes Cloud,2\n',
       residentsCsv:
         'Resident ID,First Name,Middle Name,Last Name,Sex,Age,Household ID,Household Name,Purok,Relationship to Household Head,Status\n' +
-        'RES-92001,Ana,Reyes,Cloud,Female,40,HH-9201,Cloud Household,Purok 2,Household Head,Active\n' +
-        'RES-92002,Ben,Reyes,Cloud,Male,12,HH-9201,Cloud Household,Purok 2,Son,Active\n',
+        'RES-92001,Ana,Reyes,Cloud,Female,40,HH-9201,Cloud Household,Purok Narra,Household Head,Active\n' +
+        'RES-92002,Ben,Reyes,Cloud,Male,12,HH-9201,Cloud Household,Purok Narra,Son,Active\n',
     };
     expect((await call('tok-staff', 'POST', '/imports/csv', csv)).status).toBe(403);
     const res = await call('tok-admin', 'POST', '/imports/csv', csv);
     expect(res.body).toMatchObject({ ok: true, added: { residents: 2, households: 1 }, verified: true });
-    expect(row('households', 'HH-9201')).toMatchObject({ household_number: 'HH-9201', purok: 'Purok 2' });
+    expect(row('households', 'HH-9201')).toMatchObject({ household_number: 'HH-9201', purok: 'Purok Narra' });
     expect(row('residents', 'RES-92002')).toMatchObject({ household_id: 'HH-9201', status: 'active' });
     expect(fake.tables.household_memberships.filter((m) => m.household_id === 'HH-9201')).toHaveLength(2);
     expect(fake.tables.resident_status_history.find((h) => h.resident_id === 'RES-92001')).toMatchObject({ recorded_by: 'admin@barangay.test' });

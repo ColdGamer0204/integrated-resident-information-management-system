@@ -6,9 +6,8 @@
  * required for residents, and no health/pregnancy field is mandatory beyond the record date.
  */
 
-// ponytail: placeholder purok names until the barangay supplies the official list (OI-10).
-// Puroks 7–8 added for the fictional 4,000-resident import dataset (database/imports).
-export const PUROKS = ['Purok 1', 'Purok 2', 'Purok 3', 'Purok 4', 'Purok 5', 'Purok 6', 'Purok 7', 'Purok 8'] as const;
+// The 6 puroks of Barangay Pangabugan, as given by the project team on 2026-12-10 (OI-10).
+export const PUROKS = ['Purok Yakal', 'Purok Narra', 'Purok Apitong', 'Purok Tanguile', 'Purok Lawaan-A', 'Purok Lawaan-B'] as const;
 export const SEXES = ['male', 'female'] as const;
 // LW7 UC-04: active, deceased, transferred in/out. "Transferred in" is a registration type (the resident is active).
 export const RESIDENT_STATUSES = ['active', 'deceased', 'transferred-out'] as const;

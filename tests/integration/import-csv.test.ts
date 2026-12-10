@@ -37,7 +37,7 @@ describe('CSV import — data integrity', () => {
 
   it('keeps household membership and relationships, with one membership record each', () => {
     const r = imported.db.residents.find((x) => x.id === 'RES-00001')!;
-    expect(r).toMatchObject({ householdId: 'HH-0001', relationshipToHead: 'Head', status: 'active', purok: 'Purok 8' });
+    expect(r).toMatchObject({ householdId: 'HH-0001', relationshipToHead: 'Head', status: 'active', purok: 'Purok Narra' });
     expect(imported.db.householdMemberships).toHaveLength(4000);
     expect(imported.db.householdMemberships.every((m) => m.endDate === null)).toBe(true);
   });
@@ -160,17 +160,17 @@ describe('the system with 4,000 residents', () => {
   });
 
   it('lets an imported household be edited once an address is entered (the CSV has none)', async () => {
-    const body = { householdNumber: 'HH-0001', householdName: 'Ocampo Household', purok: 'Purok 8', address: '', residencyType: '', yearsOfResidency: null };
+    const body = { householdNumber: 'HH-0001', householdName: 'Ocampo Household', purok: 'Purok Narra', address: '', residencyType: '', yearsOfResidency: null };
     const noAddress = await t.call('personnel', 'PUT', '/households/HH-0001', body);
     expect(noAddress.status).toBe(400);
     expect(noAddress.body.fields.address).toMatch(/required/);
     const ok = await t.call('personnel', 'PUT', '/households/HH-0001', { ...body, address: '1 Sample St.' });
     expect(ok.status).toBe(200);
-    expect(ok.body).toMatchObject({ householdName: 'Ocampo Household', purok: 'Purok 8', memberCount: 5 });
+    expect(ok.body).toMatchObject({ householdName: 'Ocampo Household', purok: 'Purok Narra', memberCount: 5 });
   });
 
   it('lists the active residents of a whole purok for a disaster', async () => {
-    const hh = (await t.call('admin', 'GET', '/households?purok=Purok%203')).body.map((h: { id: string }) => h.id);
+    const hh = (await t.call('admin', 'GET', '/households?purok=Purok%20Apitong')).body.map((h: { id: string }) => h.id);
     const d = await t.call('personnel', 'POST', '/disasters', { name: 'Flood', type: 'Flood', dateOccurred: '2026-12-01', description: '', affectedHouseholdIds: hh });
     expect(d.status).toBe(201);
     expect(d.body.affectedHouseholdCount).toBe(120);
@@ -182,7 +182,7 @@ describe('the system with 4,000 residents', () => {
     const r = (await t.call('admin', 'GET', '/reports/residents?status=active')).body;
     expect(r.summary.total).toBe(3845);
     expect(r.rows).toHaveLength(3845);
-    expect(r.summary.byPurok['Purok 3']).toBe(575);
+    expect(r.summary.byPurok['Purok Apitong']).toBe(575);
     const h = (await t.call('admin', 'GET', '/reports/households')).body;
     expect(h.summary.total).toBe(800);
     expect(h.summary.activeMembers).toBe(3845);

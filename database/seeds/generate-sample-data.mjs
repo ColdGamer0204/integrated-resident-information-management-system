@@ -6,14 +6,14 @@ const T = '2026-10-15T08:00:00.000Z';
 const staff = 'staff@demo.irims.local', health = 'health@demo.irims.local', admin = 'admin@demo.irims.local';
 
 const households = [
-  ['HH-0001', 'Purok 1', 'Blk 2 Lot 5, Sampaguita St.', 'Owned', 18],
-  ['HH-0002', 'Purok 1', '14 Mabini St.', 'Rented', 4],
-  ['HH-0003', 'Purok 2', '7 Rizal Ave. (near chapel)', 'Owned', 25],
-  ['HH-0004', 'Purok 3', 'Riverside Rd., beside creek', 'Living with relatives', 2],
-  ['HH-0005', 'Purok 3', '22 Bonifacio St.', 'Owned', 11],
-  ['HH-0006', 'Purok 4', 'Upper Hillside Rd.', 'Owned', 30],
-  ['HH-0007', 'Purok 5', '3 Coastal Rd.', 'Rented', 6],
-  ['HH-0008', 'Purok 6', '9 Dagohoy St.', 'Owned', 15],
+  ['HH-0001', 'Purok Yakal', 'Blk 2 Lot 5, Sampaguita St.', 'Owned', 18],
+  ['HH-0002', 'Purok Yakal', '14 Mabini St.', 'Rented', 4],
+  ['HH-0003', 'Purok Narra', '7 Rizal Ave. (near chapel)', 'Owned', 25],
+  ['HH-0004', 'Purok Apitong', 'Riverside Rd., beside creek', 'Living with relatives', 2],
+  ['HH-0005', 'Purok Apitong', '22 Bonifacio St.', 'Owned', 11],
+  ['HH-0006', 'Purok Tanguile', 'Upper Hillside Rd.', 'Owned', 30],
+  ['HH-0007', 'Purok Lawaan-A', '3 Coastal Rd.', 'Rented', 6],
+  ['HH-0008', 'Purok Lawaan-B', '9 Dagohoy St.', 'Owned', 15],
 ].map(([householdNumber, purok, address, residencyType, yearsOfResidency], i) => ({
   id: `hh-${String(i + 1).padStart(4, '0')}`, householdNumber, purok, address, residencyType, yearsOfResidency, createdAt: T, updatedAt: T,
 }));
@@ -58,7 +58,7 @@ const residents = people.map(([firstName, middleName, lastName, sex, birthDate, 
   const h = hh ? households[hh - 1] : null;
   return {
     id: `res-${String(i + 1).padStart(4, '0')}`, firstName, middleName, lastName, suffix: '', sex, birthDate, civilStatus,
-    purok: h?.purok ?? ['Purok 2', 'Purok 4', 'Purok 5', 'Purok 6'][i % 4], address: h?.address ?? '',
+    purok: h?.purok ?? ['Purok Narra', 'Purok Tanguile', 'Purok Lawaan-A', 'Purok Lawaan-B'][i % 4], address: h?.address ?? '',
     contactNumber: i % 3 === 0 ? `0917${String(5550000 + i * 137).slice(0, 7)}` : '',
     occupation, educationalAttainment: '', religion: '', isPwd: i === 4, is4psMember: hh === 4 || hh === 6,
     status, householdId: h?.id ?? null, relationshipToHead: rel, createdAt: T, updatedAt: T,
@@ -75,8 +75,8 @@ for (const [id, [toStatus, effectiveDate, reason]] of Object.entries(changes)) s
 
 const disasters = [
   { id: 'dis-0001', name: 'Typhoon "Sample Ada" – Signal No. 2', type: 'Typhoon', dateOccurred: '2026-11-08', description: 'Strong winds and heavy rain. Pre-emptive evacuation of riverside and coastal households.', affectedHouseholdIds: ['hh-0004', 'hh-0005', 'hh-0007'] },
-  { id: 'dis-0002', name: 'Flash flood – Purok 3 creek overflow', type: 'Flood', dateOccurred: '2026-11-22', description: 'Creek overflow after continuous rain; knee-deep water along Riverside Rd.', affectedHouseholdIds: ['hh-0004', 'hh-0005'] },
-  { id: 'dis-0003', name: 'Residential fire – Purok 1', type: 'Fire', dateOccurred: '2026-09-30', description: 'Kitchen fire, partially damaged house. No injuries reported.', affectedHouseholdIds: ['hh-0002'] },
+  { id: 'dis-0002', name: 'Flash flood – Purok Apitong creek overflow', type: 'Flood', dateOccurred: '2026-11-22', description: 'Creek overflow after continuous rain; knee-deep water along Riverside Rd.', affectedHouseholdIds: ['hh-0004', 'hh-0005'] },
+  { id: 'dis-0003', name: 'Residential fire – Purok Yakal', type: 'Fire', dateOccurred: '2026-09-30', description: 'Kitchen fire, partially damaged house. No injuries reported.', affectedHouseholdIds: ['hh-0002'] },
   { id: 'dis-0004', name: 'Landslide risk – Upper Hillside', type: 'Landslide', dateOccurred: '2026-12-01', description: 'Soil cracks observed uphill; households advised to stay alert.', affectedHouseholdIds: ['hh-0006'] },
 ].map((d) => ({ ...d, recordedBy: staff, createdAt: `${d.dateOccurred}T10:00:00.000Z`, updatedAt: `${d.dateOccurred}T10:00:00.000Z` }));
 
@@ -111,7 +111,7 @@ const prenatalVisits = [
 
 const activities = [
   ['2026-11-20T09:00:00.000Z', staff, 'Changed status to transferred out', 'resident', 'res-0031', 'Victor A. Medina', false],
-  ['2026-11-22T10:00:00.000Z', staff, 'Recorded disaster', 'disaster', 'dis-0002', 'Flash flood – Purok 3 creek overflow', false],
+  ['2026-11-22T10:00:00.000Z', staff, 'Recorded disaster', 'disaster', 'dis-0002', 'Flash flood – Purok Apitong creek overflow', false],
   ['2026-11-24T09:00:00.000Z', health, 'Recorded health assessment', 'health-assessment', 'ha-0005', 'Kyle S. Tan', true],
   ['2026-12-01T10:00:00.000Z', admin, 'Recorded disaster', 'disaster', 'dis-0004', 'Landslide risk – Upper Hillside', false],
 ].map(([at, userEmail, action, entityType, entityId, summary, sensitive], i) => ({ id: `act-${String(i + 1).padStart(4, '0')}`, at, userEmail, action, entityType, entityId, summary, sensitive }));
