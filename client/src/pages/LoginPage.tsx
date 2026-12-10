@@ -107,7 +107,7 @@ export function LoginPage() {
 
         <div className="mt-6 border-t border-slate-200 pt-4 text-center">
           <DownloadAppLink className="w-full" />
-          <p className="mt-2 text-xs text-slate-500">For Android phones. Needs internet.</p>
+          <p className="mt-2 text-xs text-slate-500">For Android and iPhone. On an iPhone, open this page on the phone. Needs internet.</p>
         </div>
       </div>
     </div>
