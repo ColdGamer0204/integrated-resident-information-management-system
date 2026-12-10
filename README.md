@@ -134,7 +134,7 @@ cd android
 
 Install it on an Android phone by copying the APK over and allowing "Install unknown apps" for the file manager, or with `adb install app-debug.apk`.
 
-The **Download app** button (sign-in page and top bar) serves `client/public/IRIMS.apk`. After rebuilding, copy the new APK over that file. Normal website changes don't need a rebuild.
+The **Download app** button (sign-in page and top bar) serves `client/public/IRIMS.apk`. After rebuilding, copy the new APK over that file. Normal website changes don't need a rebuild. On iPhone and iPad, where app files from websites are blocked, the button shows the Add to Home Screen steps instead; `client/public/manifest.webmanifest` makes the added icon open full screen.
 
 ## Scripts (run from the project root)
 
