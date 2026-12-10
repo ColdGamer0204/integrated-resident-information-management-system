@@ -66,6 +66,8 @@ const correctionInputSchema = z.object({
 
 const registrationSchema = z.object({
   registrationType: oneOf('Registration type', REGISTRATION_TYPES).default('Existing resident'),
+  // The yearly report counts a resident in this year, so records from previous years keep their real date.
+  registeredOn: requiredDate('Date registered').default(() => today()),
 });
 
 const statusInputSchema = z.object({
@@ -166,7 +168,10 @@ async function assertNotDuplicate(input: z.infer<typeof residentInputSchema>, ex
  */
 export async function registerResident(body: unknown, user: AuthUser): Promise<ResidentDetail> {
   const input = parseInput(residentInputSchema, body);
-  const { registrationType } = parseInput(registrationSchema, body);
+  const { registrationType, registeredOn } = parseInput(registrationSchema, body);
+  if (registeredOn < input.birthDate) {
+    throw new AppError(400, 'Please correct the highlighted fields.', { registeredOn: 'Date registered cannot be before the birthdate.' });
+  }
 
   await assertNotDuplicate(input);
 
@@ -186,7 +191,7 @@ export async function registerResident(body: unknown, user: AuthUser): Promise<R
     residentId: resident.id,
     fromStatus: null,
     toStatus: 'active',
-    effectiveDate: today(),
+    effectiveDate: registeredOn,
     reason: `Registered – ${registrationType}`,
     recordedBy: user.email ?? user.id,
     recordedAt: now,

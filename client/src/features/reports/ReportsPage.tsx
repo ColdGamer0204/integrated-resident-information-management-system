@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Badge, Button, DataTable, ErrorMessage, FilterBar, Loading, PageHeader, RestrictedNotice, SelectField, StatCard, StatusBadge, TextField } from '../../components/ui';
+import { Badge, BarChart, Button, Card, DataTable, ErrorMessage, FilterBar, Loading, PageHeader, RestrictedNotice, SelectField, StatCard, StatusBadge, TextField } from '../../components/ui';
 import { withQuery } from '../../lib/api';
 import { capitalize, formatDate, formatDateTime } from '../../lib/format';
 import { useApi, useDebounced } from '../../lib/hooks';
@@ -16,6 +16,7 @@ import {
   type Permission,
   type PregnancyListItem,
   type ResidentListItem,
+  type YearlyReport as YearlyReportData,
 } from '../../lib/types';
 import { useAuth } from '../auth/AuthProvider';
 
@@ -30,6 +31,7 @@ type Counts = Record<string, number>;
 
 const TABS: { key: string; label: string; permission: Permission }[] = [
   { key: 'residents', label: 'Residents', permission: 'reports:read' },
+  { key: 'yearly', label: 'Yearly', permission: 'reports:read' },
   { key: 'households', label: 'Households', permission: 'reports:read' },
   { key: 'disasters', label: 'Disasters', permission: 'disaster-listings:read' },
   { key: 'health', label: 'Health assessments', permission: 'health-assessment:read' },
@@ -52,6 +54,7 @@ export function ReportsPage() {
         ))}
       </div>
       {tab === 'residents' && <ResidentReport />}
+      {tab === 'yearly' && <YearlyReport />}
       {tab === 'households' && <HouseholdReport />}
       {tab === 'disasters' && <DisasterReport />}
       {tab === 'health' && <HealthReport />}
@@ -149,6 +152,87 @@ function ResidentReport() {
               { header: 'Sex', cell: (r) => capitalize(r.sex) },
               { header: 'Age', cell: (r) => r.age },
               { header: 'Birthdate', cell: (r) => formatDate(r.birthDate) },
+              { header: 'Purok', cell: (r) => r.purok || '—' },
+              { header: 'Household', cell: (r) => r.householdNumber ?? '—' },
+              { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
+            ]}
+          />
+        </ReportFrame>
+      )}
+    </>
+  );
+}
+
+/** Residents added per year, with an analysis. Choosing a year narrows the analysis and the list to it. */
+function YearlyReport() {
+  const [year, setYear] = useState('');
+  const { data, loading, error, reload } = useApi<YearlyReportData>(withQuery('/reports/yearly', { year }));
+  const years = data?.years ?? [];
+  const selected = years.find((y) => String(y.year) === year);
+  const sum = (key: 'added' | 'deceased' | 'transferredOut') => (selected ? selected[key] : years.reduce((n, y) => n + y[key], 0));
+  const newestFirst = [...years].reverse();
+  return (
+    <>
+      <FilterBar>
+        <SelectField label="Year" placeholder="All years" options={newestFirst.map((y) => ({ value: String(y.year), label: String(y.year) }))} value={year} onChange={setYear} />
+      </FilterBar>
+      <State loading={loading} error={error} reload={reload} hasData={!!data} />
+      {data && (
+        <ReportFrame
+          title={`Yearly resident report${year ? `: ${year}` : ''}`}
+          filters={describe({ year })}
+          generatedAt={data.generatedAt}
+          summary={
+            <>
+              <StatCard label="Residents added" value={sum('added')} note={year || 'All years'} />
+              <StatCard label="Deaths" value={sum('deceased')} />
+              <StatCard label="Transferred out" value={sum('transferredOut')} />
+              <StatCard label="Active residents" value={(selected ?? years[years.length - 1])?.activeAtEnd ?? 0} note={selected && selected !== newestFirst[0] ? `End of ${year}` : 'As of today'} />
+            </>
+          }
+        >
+          <div className="mb-4 grid gap-4 lg:grid-cols-2">
+            <BarChart title="Residents added per year" rows={years.map((y) => ({ label: String(y.year), count: y.added }))} empty="No residents yet." />
+            <Card title={`Analysis${year ? `: ${year}` : ''}`}>
+              {data.analysis.length ? (
+                <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
+                  {data.analysis.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-500">The analysis appears once residents are added.</p>
+              )}
+            </Card>
+          </div>
+          <div className="mb-4">
+            <DataTable
+              caption="Totals per year"
+              rows={selected ? [selected] : newestFirst}
+              rowKey={(y) => String(y.year)}
+              columns={[
+                { header: 'Year', cell: (y) => y.year },
+                { header: 'Added', cell: (y) => y.added },
+                { header: 'Newborn', cell: (y) => y.newborn },
+                { header: 'Transferred in', cell: (y) => y.transferredIn },
+                { header: 'Existing', cell: (y) => y.existing },
+                { header: 'Deaths', cell: (y) => y.deceased },
+                { header: 'Transferred out', cell: (y) => y.transferredOut },
+                { header: 'Active at year end', cell: (y) => y.activeAtEnd },
+              ]}
+            />
+          </div>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">Residents added{year ? ` in ${year}` : ''}</h2>
+          <DataTable
+            screenLimit={REPORT_SCREEN_ROWS}
+            caption="Residents added"
+            rows={data.rows}
+            rowKey={(r) => r.id}
+            columns={[
+              { header: 'Date registered', cell: (r) => formatDate(r.registeredOn) },
+              { header: 'Name', cell: (r) => r.fullName },
+              { header: 'Sex', cell: (r) => capitalize(r.sex) },
+              { header: 'Age', cell: (r) => r.age },
               { header: 'Purok', cell: (r) => r.purok || '—' },
               { header: 'Household', cell: (r) => r.householdNumber ?? '—' },
               { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },

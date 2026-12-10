@@ -268,6 +268,25 @@ export interface PregnancyDetail extends PregnancyListItem {
   visits: PrenatalVisit[];
 }
 
+/** One row of the yearly resident report (FR-014). */
+export interface YearRow {
+  year: number;
+  added: number;
+  newborn: number;
+  transferredIn: number;
+  existing: number;
+  deceased: number;
+  transferredOut: number;
+  activeAtEnd: number;
+}
+
+export interface YearlyReport {
+  generatedAt: string;
+  years: YearRow[];
+  analysis: string[];
+  rows: (ResidentListItem & { registeredOn: string })[];
+}
+
 export interface DashboardSummary {
   residents: {
     total: number;

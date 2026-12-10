@@ -216,6 +216,30 @@ export function StatCard({ label, value, note, tone = 'default' }: { label: stri
   );
 }
 
+// ponytail: plain CSS bars instead of a chart library; enough for counts and prints cleanly.
+export function BarChart({ title, rows, empty = 'No active residents yet.' }: { title: string; rows: { label: string; count: number }[]; empty?: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return (
+    <Card title={title}>
+      {rows.length === 0 ? (
+        <p className="text-sm text-slate-500">{empty}</p>
+      ) : (
+        <ul className="grid gap-2">
+          {rows.map((r) => (
+            <li key={r.label} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-2 text-sm">
+              <span className="truncate text-slate-600">{r.label}</span>
+              <span className="h-4 rounded bg-brand-50" aria-hidden="true">
+                <span className="block h-4 rounded bg-brand-600" style={{ width: `${(r.count / max) * 100}%` }} />
+              </span>
+              <span className="text-right font-medium text-slate-900">{r.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 const BADGE_TONES: Record<string, string> = {
   active: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   ongoing: 'bg-sky-50 text-sky-800 ring-sky-200',

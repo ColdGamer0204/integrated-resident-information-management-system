@@ -1,15 +1,17 @@
 import { Router } from 'express';
+import { statusHistoryRepository } from '../../data-access/resident-household/index.js';
 import { activityRepository } from '../../data-access/user-role-audit/index.js';
 import { requirePermission } from '../../request-handler/index.js';
 import { nowIso } from '../../shared/ids.js';
 import { hasPermission } from '../../shared/permissions.js';
 import type { DashboardSummary } from '../../shared/types.js';
-import { ageOn, queryParam } from '../../shared/validation.js';
+import { ageOn, queryParam, today } from '../../shared/validation.js';
 import { getDisaster, listDisasters } from '../disaster-listings/service.js';
 import { listHouseholds } from '../households/service.js';
 import { listAssessments } from '../health-assessment/service.js';
 import { listPregnancies } from '../maternal-health/service.js';
 import { listResidents } from '../residents/service.js';
+import { buildYearlyReport } from './yearly.js';
 
 /**
  * Reporting module — FR-014 and the dashboard overview.
@@ -87,6 +89,12 @@ reportsRouter.get('/residents', async (req, res) => {
     rows,
     summary: { total: rows.length, bySex: count(rows, (r) => r.sex), byStatus: count(rows, (r) => r.status), byPurok: count(rows, (r) => r.purok) },
   });
+});
+
+/** Residents added per year with an analysis; `?year=2024` narrows the list and analysis to one year. */
+reportsRouter.get('/yearly', async (req, res) => {
+  const [residents, history] = await Promise.all([listResidents(), statusHistoryRepository.list()]);
+  res.json({ generatedAt: nowIso(), ...buildYearlyReport(residents, history, today(), Number(queryParam(req.query.year)) || undefined) });
 });
 
 reportsRouter.get('/households', async (req, res) => {

@@ -235,6 +235,36 @@ describe('reports (FR-014) and persistence', () => {
     expect(h.body.summary.total).toBeGreaterThanOrEqual(8);
   });
 
+  it('counts residents in the year they were registered', async () => {
+    const add = (firstName: string, registeredOn: string, registrationType = 'Existing resident') =>
+      call('personnel', 'POST', '/residents', { ...newResident, firstName, registeredOn, registrationType });
+    const first = await add('Yearone', '2023-03-01');
+    expect(first.status).toBe(201);
+    await add('Yeartwo', '2024-02-01', 'Transferred in');
+    await add('Yearthree', '2024-06-01');
+    await call('personnel', 'POST', `/residents/${first.body.id}/status`, { status: 'deceased', effectiveDate: '2024-05-01' });
+
+    const { body } = await call('admin', 'GET', '/reports/yearly');
+    const year = (y: number) => body.years.find((x: { year: number }) => x.year === y);
+    expect(year(2023)).toMatchObject({ added: 1, deceased: 0, activeAtEnd: 1 });
+    expect(year(2024)).toMatchObject({ added: 2, transferredIn: 1, existing: 1, deceased: 1, activeAtEnd: 2 });
+    expect(year(2025)).toMatchObject({ added: 0, activeAtEnd: 2 });
+    const dashboard = await call('admin', 'GET', '/dashboard');
+    expect(body.years.at(-1).activeAtEnd).toBe(dashboard.body.residents.active);
+
+    const only2024 = await call('admin', 'GET', '/reports/yearly?year=2024');
+    expect(only2024.body.rows.map((r: { firstName: string }) => r.firstName)).toEqual(['Yearthree', 'Yeartwo']);
+    expect(only2024.body.analysis[0]).toBe('2 residents were added in 2024, 1 more than 2023 (+100%).');
+
+    // A corrected mistake no longer counts.
+    await call('admin', 'POST', `/residents/${first.body.id}/status-correction`, { correctedStatus: 'active', reason: 'Wrong person' });
+    const after = await call('admin', 'GET', '/reports/yearly');
+    expect(after.body.years.find((x: { year: number }) => x.year === 2024)).toMatchObject({ deceased: 0, activeAtEnd: 3 });
+
+    expect((await add('Tooearly', '1990-01-01')).body.fields.registeredOn).toMatch(/birthdate/);
+    expect((await add('Future', '2999-01-01')).body.fields.registeredOn).toMatch(/future/);
+  });
+
   it('keeps saved records after the data store is reloaded from disk', async () => {
     reloadLocalStore();
     const found = await call('admin', 'GET', '/residents?q=testino');
