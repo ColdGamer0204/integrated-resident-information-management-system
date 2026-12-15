@@ -465,14 +465,6 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
   );
 }
 
-export function RestrictedNotice() {
-  return (
-    <p className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-      <strong>Restricted health information.</strong> Visible only to authorized health personnel (RA 10173). Do not print or share outside authorized use.
-    </p>
-  );
-}
-
 /** Page controls for server-paged lists (large datasets). Hidden when everything fits on one page. */
 export function Pagination({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (page: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
