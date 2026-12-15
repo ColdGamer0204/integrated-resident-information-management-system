@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useToast } from '../../components/Toast';
-import { Badge, Button, Card, DataTable, DetailList, EmptyState, ErrorMessage, FormActions, Loading, Modal, PageHeader, RestrictedNotice, SelectField, StatusBadge, TextAreaField, TextField } from '../../components/ui';
+import { Badge, Button, Card, DataTable, DetailList, EmptyState, ErrorMessage, FormActions, Loading, Modal, PageHeader, SelectField, StatusBadge, TextAreaField, TextField } from '../../components/ui';
 import { send } from '../../lib/api';
 import { formatDate, todayIso } from '../../lib/format';
 import { numOrNull, useApi, useForm } from '../../lib/hooks';
@@ -41,7 +41,6 @@ export function PregnancyDetailPage() {
           )
         }
       />
-      <RestrictedNotice />
 
       <Card title="Pregnancy information">
         <DetailList

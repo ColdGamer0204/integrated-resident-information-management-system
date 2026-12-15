@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useToast } from '../../components/Toast';
-import { Badge, Button, DataTable, EmptyState, ErrorMessage, FilterBar, Loading, Modal, PageHeader, RestrictedNotice, SelectField, StatCard, StatusBadge, TextField } from '../../components/ui';
+import { Badge, Button, DataTable, EmptyState, ErrorMessage, FilterBar, Loading, Modal, PageHeader, SelectField, StatCard, StatusBadge, TextField } from '../../components/ui';
 import { withQuery } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { useApi, useDebounced } from '../../lib/hooks';
@@ -28,7 +28,6 @@ export function MaternalHealthPage() {
         subtitle="Pregnancy records and prenatal check-up monitoring"
         actions={can('maternal-health:write') && <Button onClick={() => setAdding(true)}>+ Record pregnancy</Button>}
       />
-      <RestrictedNotice />
 
       {data && status === 'ongoing' && (
         <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">

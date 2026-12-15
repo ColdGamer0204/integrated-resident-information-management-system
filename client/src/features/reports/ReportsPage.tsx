@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Badge, BarChart, Button, Card, DataTable, ErrorMessage, FilterBar, Loading, PageHeader, RestrictedNotice, SelectField, StatCard, StatusBadge, TextField } from '../../components/ui';
+import { Badge, BarChart, Button, Card, DataTable, ErrorMessage, FilterBar, Loading, PageHeader, SelectField, StatCard, StatusBadge, TextField } from '../../components/ui';
 import { withQuery } from '../../lib/api';
 import { capitalize, formatDate, formatDateTime } from '../../lib/format';
 import { useApi, useDebounced } from '../../lib/hooks';
@@ -397,7 +397,6 @@ function HealthReport() {
   );
   return (
     <>
-      <RestrictedNotice />
       <FilterBar>
         <TextField label="Search" type="search" value={q} onChange={setQ} placeholder="Resident, purok, findings" />
         <TextField label="From" type="date" value={from} onChange={setFrom} />
@@ -446,7 +445,6 @@ function MaternalReport() {
   );
   return (
     <>
-      <RestrictedNotice />
       <FilterBar>
         <TextField label="Search" type="search" value={q} onChange={setQ} placeholder="Resident or purok" />
         <SelectField label="Status" placeholder="All" options={PREGNANCY_STATUSES} value={status} onChange={setStatus} />

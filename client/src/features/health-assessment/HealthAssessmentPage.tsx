@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ResidentPicker } from '../../components/ResidentPicker';
 import { useToast } from '../../components/Toast';
-import { Button, DataTable, EmptyState, ErrorMessage, FilterBar, FormActions, Loading, Modal, PageHeader, RestrictedNotice, TextAreaField, TextField } from '../../components/ui';
+import { Button, DataTable, EmptyState, ErrorMessage, FilterBar, FormActions, Loading, Modal, PageHeader, TextAreaField, TextField } from '../../components/ui';
 import { withQuery } from '../../lib/api';
 import { send } from '../../lib/api';
 import { formatDate, todayIso } from '../../lib/format';
@@ -27,7 +27,6 @@ export function HealthAssessmentPage() {
         subtitle="Resident health assessment records"
         actions={canWrite && <Button onClick={() => setEditing('new')}>+ New assessment</Button>}
       />
-      <RestrictedNotice />
       <FilterBar>
         <TextField label="Search" type="search" placeholder="Resident name, purok, findings" className="lg:col-span-2" value={q} onChange={setQ} />
       </FilterBar>
